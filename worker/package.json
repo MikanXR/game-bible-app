@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "deploy": "npm --prefix ../app run build && wrangler deploy",
+    "deploy:demo": "npm --prefix ../app run build:demo && wrangler deploy --config ../demo/wrangler.toml",
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit"
   },

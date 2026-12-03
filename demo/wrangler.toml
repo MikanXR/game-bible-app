@@ -1,0 +1,13 @@
+# Hosts the demo build (app/dist-demo) as a static site on Cloudflare.
+# Deploy from worker/: npm run deploy:demo
+name = "game-bible-demo"
+compatibility_date = "2026-11-01"
+# Serves at https://game-bible-demo.<your-subdomain>.workers.dev
+workers_dev = true
+
+# To serve it on your own domain (which must be on this Cloudflare account) instead, uncomment:
+# routes = [{ pattern = "bible-demo.example.com", custom_domain = true }]
+
+[assets]
+directory = "../app/dist-demo"
+not_found_handling = "single-page-application"

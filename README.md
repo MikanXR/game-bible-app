@@ -244,6 +244,15 @@ bible for an invented game, and keeps saves, history and comments in the visitor
 server, GitHub or Cloudflare needed. The output uses relative paths, so any static host can serve it.
 `npm run dev:demo` runs the same thing locally.
 
+To host it on Cloudflare, run `npm run deploy:demo` from `worker/`. It serves at
+`https://game-bible-demo.<your-subdomain>.workers.dev`, or on your own domain if you set `routes` in
+`demo/wrangler.toml`. Either way it's public: anyone with the address can try it. Each visitor's edits
+stay in their own browser.
+
+To host it on GitHub Pages instead, turn on Pages once (repo **Settings → Pages → Source: GitHub
+Actions**). The workflow in `.github/workflows/demo-pages.yml` then builds and publishes the demo on
+every push that changes `app/`. You can also run it by hand from the **Actions** tab.
+
 ## Running it locally
 
 The app's dev server reads and writes a content repo on your disk and commits with your local git. You
