@@ -110,6 +110,9 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .views { display: flex; gap: 2px; flex-wrap: wrap; }
 .views button { background: none; border: 0; padding: 6px 11px; border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 14px; }
 .views button.on { background: var(--panel-2); color: var(--ink); }
+.views button { display: inline-flex; align-items: center; gap: 6px; }
+.view-icon { flex: none; opacity: .8; }
+.views button.on .view-icon { opacity: 1; color: var(--accent); }
 .search { flex: 1; min-width: 160px; max-width: 360px; margin-left: auto; position: relative; }
 .search input { width: 100%; }
 .who { color: var(--muted); white-space: nowrap; }
@@ -477,6 +480,19 @@ body.board-full-open { overflow: hidden; }
 .unserved { margin-top: 28px; }
 .unserved summary { cursor: pointer; font-weight: 500; margin-bottom: 8px; }
 .unserved .pstack { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+/* Mid widths: name, search and save on the first line, all the view tabs on the second */
+@media (min-width: 701px) and (max-width: 1279px) {
+  .topbar { display: grid; grid-template-columns: auto auto minmax(160px, 1fr) auto auto; gap: 8px 12px; }
+  .brand { grid-column: 1; grid-row: 1; }
+  .settings-btn { grid-column: 2; grid-row: 1; }
+  .search { grid-column: 3; grid-row: 1; max-width: 420px; margin-left: auto; width: 100%; }
+  .topbar > .save-slot { grid-column: 4; grid-row: 1; }
+  .who { grid-column: 5; grid-row: 1; }
+  .views { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -6px; }
+  .views::-webkit-scrollbar { display: none; }
+  .views button { flex: none; }
+}
 
 /* ---------- Phones ----------
    Nothing may push the page or the detail panel sideways: rows stack, the view tabs scroll

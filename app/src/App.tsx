@@ -12,6 +12,7 @@ import { Outline } from './components/Outline';
 import { BibleSettings } from './components/BibleSettings';
 import { ChangesView, CutView, DecisionLog, GlossaryView, OpenList, PlaytestsView } from './components/Views';
 import { PillarsView } from './components/PillarsView';
+import { ViewIcon } from './components/Icons';
 
 const VIEWS = [
   ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['pillars', 'Pillars'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
@@ -175,7 +176,7 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
             <button key={v} className={route.view === v || (v === 'map' && route.view === 'outline') ? 'on' : ''}
               ref={(el) => { if (el && (route.view === v || (v === 'map' && route.view === 'outline'))) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
               onClick={() => nav({ view: v === 'map' ? lastLayout() : v })}>
-              {v === 'cut' ? parkedLabel() : label}{v === 'changes' && unseen > 0 && <span className="count">{unseen}</span>}
+              <ViewIcon name={v} />{v === 'cut' ? parkedLabel() : label}{v === 'changes' && unseen > 0 && <span className="count">{unseen}</span>}
             </button>
           ))}
         </nav>
