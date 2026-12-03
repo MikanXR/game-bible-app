@@ -5,6 +5,7 @@ import {
 } from '../model';
 import {
   clearReview, createNode, useScopes, deleteNode, discardDraft, getState, moveNode, setStatus, updateNode, useStore,
+  showError,
 } from '../store';
 import { behaviorOf, defaultStatus, hasPriority, isParked, priorityDefs, statusDefs, statusInfo, typeDefs, typeInfo } from '../schema';
 import { Markdown, type TermIndex } from './Markdown';
@@ -277,7 +278,7 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
             <div className="row">
               <span className="small">Move under</span>
               <NodePicker tree={tree} autoFocus allowRoot="Top level" exclude={(x) => x === id || tree.isAncestor(id, x)}
-                onPick={(p) => { try { moveNode(id, p); } catch (e) { alert((e as Error).message); } setMoving(false); }} />
+                onPick={(p) => { try { moveNode(id, p); } catch (e) { showError((e as Error).message); } setMoving(false); }} />
               <button className="btn ghost" onClick={() => setMoving(false)}>Cancel</button>
             </div>
           ) : (

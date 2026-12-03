@@ -237,6 +237,13 @@ Secrets set with `wrangler secret put` carry over.
 
 ---
 
+## Demo build
+
+`npm run build:demo` (in `app/`) builds a self-contained demo into `app/dist-demo/`. It uses a sample
+bible for an invented game, and keeps saves, history and comments in the visitor's browser, with no
+server, GitHub or Cloudflare needed. The output uses relative paths, so any static host can serve it.
+`npm run dev:demo` runs the same thing locally.
+
 ## Running it locally
 
 The app's dev server reads and writes a content repo on your disk and commits with your local git. You

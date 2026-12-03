@@ -54,7 +54,7 @@ export interface CommitResult {
 }
 
 export interface Backend {
-  readonly kind: 'github' | 'local';
+  readonly kind: 'github' | 'local' | 'demo';
   readonly label: string;
   /** Large-media storage (R2 in production, a local folder in dev). */
   readonly mediaEnabled: boolean;

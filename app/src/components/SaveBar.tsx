@@ -23,6 +23,7 @@ export function SaveBar({ tree, onOpen }: { tree: Tree; onOpen: (id: string) => 
   const conflicts = useStore((s) => s.conflicts);
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState('');
+  const [sure, setSure] = useState(false);
   const { nodes, binaries, count } = pendingChanges();
 
   if (!count && !conflicts) return <span className="save-state muted small">All changes saved</span>;
@@ -53,7 +54,10 @@ export function SaveBar({ tree, onOpen }: { tree: Tree; onOpen: (id: string) => 
                 }} />
               </label>
               <div className="row">
-                <button className="btn ghost danger-text" onClick={() => { if (confirm('Discard every unsaved change?')) { discardAll(); setOpen(false); } }}>Discard all</button>
+                <button className="btn ghost danger-text" onBlur={() => setSure(false)}
+                  onClick={() => { if (sure) { discardAll(); setOpen(false); setSure(false); } else setSure(true); }}>
+                  {sure ? 'Click again to discard everything' : 'Discard all'}
+                </button>
                 <span className="spacer" />
                 <button className="btn primary" disabled={saving} onClick={async () => { const ok = await save(msg); if (ok) setOpen(false); }}>{saving ? 'Saving…' : 'Commit'}</button>
               </div>

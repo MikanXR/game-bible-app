@@ -1,3 +1,4 @@
+import { DemoBackend } from './backend/demo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { NodeType, Status } from './model';
 import { behaviorOf, parkedLabel, priorityDefs, statusDefs, statusInfo, statusKeys, typeDefs } from './schema';
@@ -73,6 +74,21 @@ export function App() {
   if (!s.user) return <div className="splash"><p className="muted">{s.error ?? 'Loading…'}</p></div>;
   if (!route.bible) return <BibleList onOpen={(b) => nav({ bible: b, view: 'map', focus: null, doc: null })} />;
   return <BibleScreen route={route} nav={nav} />;
+}
+
+/** Shown in the demo build: what this is, and a way to start over. */
+function DemoBar() {
+  const [sure, setSure] = useState(false);
+  return (
+    <div className="info-bar demo-bar">
+      <span><b>Demo</b> with an invented game. Edit, save and comment freely: everything stays in this browser.</span>
+      <button className="btn small" onBlur={() => setSure(false)}
+        onClick={() => { if (sure) { DemoBackend.reset(); location.hash = ''; location.reload(); } else setSure(true); }}>
+        {sure ? 'Click again to erase your changes' : 'Start over'}
+      </button>
+      <a className="small" href="https://github.com/aaronhedquist/game-bible-app" target="_blank" rel="noopener">Get the app</a>
+    </div>
+  );
 }
 
 function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
@@ -167,6 +183,8 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
           : <SaveBar tree={tree} onOpen={open} />}
         <span className="who small" title={st.backend?.label}>{st.user?.name}{ro ? ' · reading' : ''}{st.backend?.kind === 'local' ? ' · local' : ''}</span>
       </header>
+
+      {st.backend?.kind === 'demo' && <DemoBar />}
 
       {st.remote && (
         <div className="info-bar">

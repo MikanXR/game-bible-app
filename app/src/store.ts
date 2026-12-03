@@ -72,9 +72,11 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 
 /** Subscribe to the store; the selector re-runs whenever anything changes (results are cached per change). */
 export function useStore<T>(select: (s: State) => T): T {
-  const ref = useRef<{ v: number; val: T } | null>(null);
+  // Cache per store version *and* selector: a selector that closes over props (such as the open
+  // doc's id) must re-run when those change, even if the store hasn't.
+  const ref = useRef<{ v: number; sel: (s: State) => T; val: T } | null>(null);
   return useSyncExternalStore(subscribe, () => {
-    if (!ref.current || ref.current.v !== state.version) ref.current = { v: state.version, val: select(state) };
+    if (!ref.current || ref.current.v !== state.version || ref.current.sel !== select) ref.current = { v: state.version, sel: select, val: select(state) };
     return ref.current.val;
   });
 }
@@ -426,6 +428,8 @@ export function resolveConflict(path: string, how: 'mine' | 'theirs' | 'merged',
 }
 
 export function dismissError() { state.error = null; emit(); }
+/** Show a message in the error banner (instead of alert(), which sandboxed pages block). */
+export function showError(message: string) { state.error = message; emit(); }
 
 /** Check whether someone else has saved since we loaded; cheap enough to poll. */
 export async function checkRemote() {

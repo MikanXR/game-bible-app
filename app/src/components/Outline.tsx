@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { type BibleNode, Tree, hasCounted as anyCounted, resolvedFraction } from '../model';
 import { behaviorOf, hasPriority, isParked, parkedKeys, statusInfo, typeInfo } from '../schema';
 import { PriorityTag } from './Priority';
-import { createNode, moveNode, useStore } from '../store';
+import { createNode, moveNode, showError, useStore } from '../store';
 import { nodeMatches, statusShown, type MapFilter } from './MapView';
 
 const KEY = 'db.outline.open';
@@ -60,7 +60,7 @@ export function Outline({ tree, filter, selected, onOpen }: {
         const i = sibs.findIndex((s) => s.meta.id === target.meta.id);
         moveNode(drag, target.meta.parent, drop.where === 'before' ? i : i + 1);
       }
-    } catch (e) { alert((e as Error).message); }
+    } catch (e) { showError((e as Error).message); }
   };
 
   const rows: JSX.Element[] = [];
