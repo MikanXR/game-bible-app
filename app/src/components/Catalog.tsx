@@ -15,7 +15,8 @@ export function CatalogTable({ node, tree, onOpen, readOnly }: { node: BibleNode
   const schema = node.meta.schema ?? [];
   const entries = tree.kids(node.meta.id, { includeCut: true }).filter((k) => behaviorOf(k.meta.type) === 'entry');
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: '', dir: 1 });
-  const [view, setView] = useState<'table' | 'cards'>('table');
+  // Phones get cards: a wide table would make the whole panel scroll sideways.
+  const [view, setView] = useState<'table' | 'cards'>(() => (window.matchMedia?.('(max-width: 600px)').matches ? 'cards' : 'table'));
   const [editingSchema, setEditingSchema] = useState(false);
   const [newTitle, setNewTitle] = useState('');
 

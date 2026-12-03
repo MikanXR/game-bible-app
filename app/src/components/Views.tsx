@@ -13,6 +13,12 @@ function Row({ n, tree, onOpen, extra }: { n: BibleNode; tree: Tree; onOpen: (id
       <td>
         <button className="link strong" onClick={() => onOpen(n.meta.id)}>{n.meta.title}</button>
         {path && <div className="muted small">{path}</div>}
+        <div className="row-meta small muted">
+          <span>{typeInfo(n.meta.type).label}</span>
+          {n.meta.priority && hasPriority(n.meta.type) && <PriorityTag p={n.meta.priority} />}
+          {n.meta.scope && <span>{scopeLabel(n.meta.scope)}</span>}
+          {extra && <span className="row-extra">{extra}</span>}
+        </div>
       </td>
       <td className="muted small">{typeInfo(n.meta.type).label}</td>
       <td className="small">{n.meta.priority && hasPriority(n.meta.type) ? <PriorityTag p={n.meta.priority} /> : null}</td>
@@ -151,7 +157,7 @@ export function DecisionLog({ tree, onOpen }: { tree: Tree; onOpen: (id: string)
               <td className="nowrap">{r.at}</td>
               <td><span className={`pill st-${r.status}`}>{statusInfo(r.status).label}</span></td>
               <td><button className="link strong" onClick={() => onOpen(r.n.meta.id)}>{r.n.meta.title}</button></td>
-              <td>{r.note}</td>
+              <td className="why">{r.note}</td>
               <td className="muted small">{r.by}</td>
             </tr>
           ))}
@@ -181,8 +187,8 @@ export function PlaytestsView({ tree, onOpen }: { tree: Tree; onOpen: (id: strin
               <tr key={n.meta.id}>
                 <td className="nowrap">{n.meta.date}</td>
                 <td><button className="link strong" onClick={() => onOpen(n.meta.id)}>{n.meta.title}</button>{n.meta.session && <div className="muted small">{n.meta.session}</div>}</td>
-                <td className="links-cell">{rel('supports')}</td>
-                <td className="links-cell">{rel('contradicts')}</td>
+                <td className="links-cell" data-l="Supports">{rel('supports')}</td>
+                <td className="links-cell" data-l="Contradicts">{rel('contradicts')}</td>
               </tr>
             );
           })}

@@ -91,7 +91,7 @@ export function BibleSettings({ tree, onClose }: { tree: Tree; onClose: () => vo
       <div className="modal settings" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Bible settings">
         <header className="modal-head">
           <strong>Bible settings</strong>
-          <div className="seg">
+          <div className="seg settings-tabs">
             {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
               <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{TAB_LABEL[t]}</button>
             ))}

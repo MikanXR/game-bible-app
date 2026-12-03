@@ -125,14 +125,18 @@ export function MapView({ tree, focus, filter, selected, bibleName, onFocus, onO
     return m;
   }, [tree, filter, includeCut]);
 
-  const cx = w / 2, cy = h / 2;
   const n = kids.length;
   // Leave room on both sides for labels.
   const small = w < 600;
-  const labelSpace = small ? 78 : 150;
-  const R = Math.max(small ? 70 : 110, Math.min((w - labelSpace * 2) / 2, h * 0.37));
+  // On narrow screens the legend wraps to two lines at the bottom: keep the map above it.
+  const bottomPad = small ? 46 : 0;
+  const ph = h - bottomPad;
+  const cx = w / 2, cy = ph / 2;
+  const labelSpace = small ? 96 : 150;
+  // Room above and below the ring for nodes and their two-line labels.
+  const R = Math.min(Math.max(small ? 70 : 110, Math.min((w - labelSpace * 2) / 2, ph * 0.37)), ph / 2 - (small ? 52 : 64));
   const maxNodeR = Math.max(12, Math.min(34, R * Math.sin(Math.PI / Math.max(n, 3)) * 0.62));
-  const centerR = Math.max(small ? 34 : 44, Math.min(78, Math.min(w, h) * 0.11));
+  const centerR = Math.max(small ? 34 : 44, Math.min(78, Math.min(w, ph) * 0.11));
   const rollup = tree.rollup(focus);
   const pct = Math.round(resolvedFraction(rollup) * 100);
 
@@ -183,9 +187,12 @@ export function MapView({ tree, focus, filter, selected, bibleName, onFocus, onO
           const isBranch = grand.length > 0;
           const review = (k.meta.needsReview?.length ?? 0) > 0;
           const right = Math.cos(a) > 0.15, left = Math.cos(a) < -0.15;
-          const lx = x + Math.cos(a) * (r + 16), ly = y + Math.sin(a) * (r + 16);
           const anchor = right ? 'start' : left ? 'end' : 'middle';
-          const lines = wrap(k.meta.title, small ? 11 : 18);
+          const lines = wrap(k.meta.title, small ? 10 : 18);
+          // Keep labels inside the map: estimate their width and nudge them in from the edges.
+          const est = Math.max(...lines.map((l) => l.length)) * (small ? 6.4 : 7.4);
+          const lx0 = x + Math.cos(a) * (r + 16), ly = y + Math.sin(a) * (r + 16);
+          const lx = anchor === 'end' ? Math.max(lx0, est + 4) : anchor === 'start' ? Math.min(lx0, w - est - 4) : Math.min(Math.max(lx0, est / 2 + 4), w - est / 2 - 4);
           const ly0 = Math.sin(a) > 0.6 ? ly + 6 : Math.sin(a) < -0.6 ? ly - (lines.length - 1) * 14 - 2 : ly - ((lines.length - 1) * 14) / 2 + 4;
           return (
             <g

@@ -113,6 +113,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .search { flex: 1; min-width: 160px; max-width: 360px; margin-left: auto; position: relative; }
 .search input { width: 100%; }
 .who { color: var(--muted); white-space: nowrap; }
+.save-slot { display: flex; align-items: center; }
 .save-state { white-space: nowrap; }
 .info-bar { display: flex; gap: 12px; align-items: center; padding: 8px 18px; background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 14px; flex-wrap: wrap; }
 .error-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 18px; background: var(--del); font-size: 14px; }
@@ -126,7 +127,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* map */
 .map-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
-.map-bar { display: flex; align-items: center; gap: 10px; padding: 10px 18px 0; }
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 18px 0; }
+.map-bar > .filters { flex-basis: 100%; margin: 0; }
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; }
 .crumbs > * + *::before { content: '›'; color: var(--muted); margin-right: 6px; }
 .filters { margin: 8px 18px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
@@ -220,7 +222,6 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 table.catalog, table.list, table.history, table.props { border-collapse: collapse; width: 100%; font-size: 14px; }
 table.rows { table-layout: fixed; }
 table.rows td:nth-child(1) { width: 110px; } table.rows td:nth-child(3) { width: 140px; } table.rows td:nth-child(4) { width: 84px; } table.rows td:nth-child(5) { width: 110px; } table.rows td:nth-child(6) { width: 30%; }
-@media (max-width: 700px) { table.rows td:nth-child(3), table.rows td:nth-child(5) { display: none; } table.rows td:nth-child(4) { width: 70px; } table.rows td:nth-child(6) { width: 32%; } }
 table.catalog th, table.catalog td, table.list td, table.list th, table.history td, table.history th, table.props td, table.props th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 th { font-weight: 600; font-size: 12px; color: var(--muted); }
 th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
@@ -438,3 +439,65 @@ body.board-full-open { overflow: hidden; }
 .board-hint { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 330px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 2px 6px; border-radius: 4px; }
 .board-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 @media (max-width: 700px) { .board-hint { display: none; } .board-tools input { width: 46vw; } }
+
+/* ---------- Phones ----------
+   Nothing may push the page or the detail panel sideways: rows stack, the view tabs scroll
+   on their own line, and wide tables become stacked rows (catalogs default to cards). */
+.wide-only { display: inline; }
+.row-meta { display: none; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 4px; }
+/* Lists and history stack when *their* column is narrow (a phone, or beside the doc panel) */
+.main > .view, .panel-body { container-type: inline-size; }
+@container (max-width: 860px) {
+  /* Lists become stacked rows */
+  table.list, table.list tbody, table.history, table.history tbody { display: block; width: 100%; }
+  table.list thead, table.history thead { display: none; }
+  table.list tr, table.history tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.list td, table.history td { display: block; padding: 0; border: 0; width: auto !important; }
+  table.list td:empty, table.history td:empty, table.list td.links-cell:not(:has(*)) { display: none; }
+  table.list td.why, table.history td:nth-child(3) { flex-basis: 100%; }
+  table.list td.links-cell { flex-basis: 100%; font-size: 13px; }
+  table.list td[data-l]::before { content: attr(data-l) ': '; color: var(--muted); }
+  /* Open / Cut rows: status and title, with type · priority · scope folded under the title */
+  table.rows tr { flex-wrap: nowrap; align-items: flex-start; }
+  table.rows td:nth-child(1) { flex: none; }
+  table.rows td:nth-child(2) { flex: 1; min-width: 0; }
+  table.rows td:nth-child(3), table.rows td:nth-child(4), table.rows td:nth-child(5) { display: none; }
+  table.rows td:nth-child(6):not(:empty) { display: none; }
+  .row-meta { display: flex !important; }
+  table.history td:nth-child(4) { margin-left: auto; }
+}
+@media (max-width: 700px) {
+  .wide-only { display: none; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; padding: 8px 12px; }
+  .brand { min-width: 0; font-size: 17px; }
+  .brand > :last-child, .brand { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .settings-btn { grid-column: 2; grid-row: 1; }
+  .topbar > .save-slot { grid-column: 3; grid-row: 1; justify-self: end; }
+  .who { display: none; }
+  .views { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 8px; }
+  .views::-webkit-scrollbar { display: none; }
+  /* A fade on the right edge shows there are more tabs to scroll to. */
+  .views { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+  .views button { flex: none; padding: 6px 10px; }
+  .search { grid-column: 1 / -1; max-width: none; margin: 0; }
+  .info-bar { padding: 6px 12px; gap: 6px 10px; font-size: 13px; }
+
+  .map-bar { flex-wrap: wrap; padding: 8px 12px 0; gap: 8px; }
+  .map-bar .crumbs { flex-basis: 100%; }
+  .map-bar .spacer { display: none; }
+  /* Filters open as a drop-down over the map rather than squeezing it */
+  .map-bar { position: relative; }
+  .map-bar > .filters { position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); z-index: 15; margin: 0; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+  .legend-box { left: 12px; bottom: 8px; max-width: calc(100% - 24px); }
+
+  .panel-body { overflow-x: hidden; }
+  .panel-body .prose { overflow-wrap: break-word; }
+  .view { overflow-x: hidden; }
+
+
+  /* Settings: title and close on one line, the tabs on their own scrolling line */
+  .modal-back { padding: 8px; }
+  .modal { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .settings-tabs { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+  .settings-tabs button { flex: 1 0 auto; white-space: nowrap; padding: 5px 7px; }
+}

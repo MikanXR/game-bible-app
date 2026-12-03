@@ -172,15 +172,18 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
         <nav className="views">
           {VIEWS.filter(([v]) => v !== 'outline').map(([v, label]) => (
             <button key={v} className={route.view === v || (v === 'map' && route.view === 'outline') ? 'on' : ''}
+              ref={(el) => { if (el && (route.view === v || (v === 'map' && route.view === 'outline'))) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
               onClick={() => nav({ view: v === 'map' ? lastLayout() : v })}>
               {v === 'cut' ? parkedLabel() : label}{v === 'changes' && unseen > 0 && <span className="count">{unseen}</span>}
             </button>
           ))}
         </nav>
         <div className="search"><NodePicker tree={tree} placeholder="Search…" onPick={(id) => id && openFromList(id)} /></div>
-        {ro
-          ? <a className="btn small" href={st.backend?.loginUrl() ?? '#'} title="You're reading. Sign in with GitHub to edit and comment.">Sign in to edit</a>
-          : <SaveBar tree={tree} onOpen={open} />}
+        <div className="save-slot">
+          {ro
+            ? <a className="btn small" href={st.backend?.loginUrl() ?? '#'} title="You're reading. Sign in with GitHub to edit and comment.">Sign in to edit</a>
+            : <SaveBar tree={tree} onOpen={open} />}
+        </div>
         <span className="who small" title={st.backend?.label}>{st.user?.name}{ro ? ' · reading' : ''}{st.backend?.kind === 'local' ? ' · local' : ''}</span>
       </header>
 
@@ -215,37 +218,37 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
                 label={route.view === 'map' && route.focus ? tree.get(route.focus)?.meta.title : st.meta?.name}
                 onCreated={(id) => nav({ doc: id })} />}
               <button className={`btn ghost small ${showFilters ? 'on' : ''}`} onClick={() => setShowFilters(!showFilters)}>Filters{filterCount(filter) ? ` (${filterCount(filter)})` : ''}</button>
+              {showFilters && (
+                <div className="filters">
+                  <div className="chips">
+                    {statusKeys().map((s) => (
+                      <button key={s} className={`chip ${statusShown(filter, s) ? 'on' : ''}`} onClick={() => toggleStatus(s)}>
+                        <i className={`dot st-${s}`} />{statusInfo(s).label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="row">
+                    <select value={filter.pillar ?? ''} onChange={(e) => setFilter({ ...filter, pillar: e.target.value || null })}>
+                      <option value="">Any pillar</option>
+                      <option value="none">Serves no pillar</option>
+                      {pillars.map((p) => <option key={p.meta.id} value={p.meta.id}>{p.meta.title}</option>)}
+                    </select>
+                    <select value={filter.scope ?? ''} onChange={(e) => setFilter({ ...filter, scope: e.target.value || null })}>
+                      <option value="">Any scope</option>
+                      {scopes.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                    </select>
+                    <select value={filter.priority ?? ''} onChange={(e) => setFilter({ ...filter, priority: e.target.value || null })}>
+                      <option value="">Any priority</option>
+                      {priorityDefs().map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                      <option value="none">No priority set</option>
+                    </select>
+                    <label className="check small"><input type="checkbox" checked={filter.reviewOnly} onChange={(e) => setFilter({ ...filter, reviewOnly: e.target.checked })} /> Needs review</label>
+                    <input value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder="Highlight text…" />
+                    <button className="link small" onClick={() => setFilter(defaultFilter())}>Reset</button>
+                  </div>
+                </div>
+              )}
             </div>
-            {showFilters && (
-              <div className="filters">
-                <div className="chips">
-                  {statusKeys().map((s) => (
-                    <button key={s} className={`chip ${statusShown(filter, s) ? 'on' : ''}`} onClick={() => toggleStatus(s)}>
-                      <i className={`dot st-${s}`} />{statusInfo(s).label}
-                    </button>
-                  ))}
-                </div>
-                <div className="row">
-                  <select value={filter.pillar ?? ''} onChange={(e) => setFilter({ ...filter, pillar: e.target.value || null })}>
-                    <option value="">Any pillar</option>
-                    <option value="none">Serves no pillar</option>
-                    {pillars.map((p) => <option key={p.meta.id} value={p.meta.id}>{p.meta.title}</option>)}
-                  </select>
-                  <select value={filter.scope ?? ''} onChange={(e) => setFilter({ ...filter, scope: e.target.value || null })}>
-                    <option value="">Any scope</option>
-                    {scopes.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                  </select>
-                  <select value={filter.priority ?? ''} onChange={(e) => setFilter({ ...filter, priority: e.target.value || null })}>
-                    <option value="">Any priority</option>
-                    {priorityDefs().map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-                    <option value="none">No priority set</option>
-                  </select>
-                  <label className="check small"><input type="checkbox" checked={filter.reviewOnly} onChange={(e) => setFilter({ ...filter, reviewOnly: e.target.checked })} /> Needs review</label>
-                  <input value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder="Highlight text…" />
-                  <button className="link small" onClick={() => setFilter(defaultFilter())}>Reset</button>
-                </div>
-              </div>
-            )}
             {route.view === 'map' ? (
               <>
                 <MapView tree={tree} focus={route.focus && tree.get(route.focus) ? route.focus : null} filter={filter} selected={route.doc}
@@ -281,7 +284,7 @@ function AddHere({ focus, label, onCreated }: { focus: string | null; label?: st
   const [type, setType] = useState<NodeType>(pickDefault);
   const [title, setTitle] = useState('');
   useEffect(() => { setType(pickDefault()); }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!open) return <button className="btn ghost small" onClick={() => setOpen(true)}>+ Add {focus ? 'here' : 'top-level node'}</button>;
+  if (!open) return <button className="btn ghost small add-here" onClick={() => setOpen(true)}>+ Add{focus ? ' here' : <span className="wide-only"> top-level node</span>}</button>;
   return (
     <form className="row add-here" onSubmit={(e) => {
       e.preventDefault();
