@@ -341,6 +341,12 @@ entries), `date` and `session` (playtest findings), `cutReason` (cut nodes).
 Editing these files directly, by hand or with a script, is fine: the site reads whatever is on the
 content repo's branch.
 
+## Contributing
+
+To change the app, start with [AGENTS.md](AGENTS.md) (commands and rules) and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (how it works). Both are written for people and for AI
+coding agents.
+
 ## What's in this repo
 
 ```
