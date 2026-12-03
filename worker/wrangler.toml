@@ -8,6 +8,10 @@ preview_urls = false
 # Your site's address. Its domain must be on your Cloudflare account.
 routes = [{ pattern = "plan.mikanxr.org", custom_domain = true }]
 
+# Workers Logs: request logs and uncaught exceptions, kept for the dashboard.
+[observability]
+enabled = true
+
 [assets]
 directory = "../app/dist"
 binding = "ASSETS"
