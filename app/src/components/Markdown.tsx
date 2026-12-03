@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import type { Tree } from '../model';
-import { behaviorOf, isParked } from '../schema';
+import { behaviorOf, isParked, statusInfo } from '../schema';
 import { assetUrl, getState } from '../store';
 import { kindOf } from '../media';
 
@@ -57,7 +57,10 @@ export function expandWikiLinks(src: string, tree: Tree): string {
     const t = target.trim();
     const id = tree.get(t) ? t : byTitle.get(t.toLowerCase());
     if (!id) return `<span class="broken-link" title="No node called “${t}”">${label ?? t}</span>`;
-    return `<a data-node="${id}">${label ?? tree.get(id)!.meta.title}</a>`;
+    // A token: a pill with a dot in the linked node's status colour.
+    const n = tree.get(id)!;
+    const cls = `node-link st-${n.meta.status.replace(/[^a-z0-9_-]/gi, '')}${isParked(n.meta.status) ? ' parked' : ''}`;
+    return `<a data-node="${id}" class="${cls}" title="${statusInfo(n.meta.status).label.replace(/"/g, '&quot;')}">${label ?? n.meta.title}</a>`;
   });
 }
 

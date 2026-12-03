@@ -216,6 +216,20 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .prose mark.drift { background: none; color: inherit; text-decoration: underline wavy var(--st-conflict); text-underline-offset: 3px; }
 .prose input[type='checkbox'] { min-height: 0; margin-right: 6px; }
 .broken-link { color: var(--st-conflict); border-bottom: 1px dashed; }
+/* [[Links]] to other nodes read as tokens: a pill with the target's status dot. */
+.prose a.node-link {
+  display: inline; padding: 1px 9px 1px 8px; margin: 0 1px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--panel-2); color: var(--ink); text-decoration: none; font-size: .9em; font-weight: 500;
+  line-height: 1.5; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: border-color .12s, background .12s;
+}
+.prose a.node-link::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%;
+  background: var(--c, var(--muted)); vertical-align: 1px;
+}
+.prose a.node-link:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-2)); color: var(--ink); }
+.prose a.node-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.prose a.node-link.parked { color: var(--muted); text-decoration: line-through; }
+.prose .broken-link { padding: 1px 9px; border: 1px dashed currentColor; border-radius: 999px; font-size: .9em; }
 
 /* catalog */
 .scroll { overflow-x: auto; }
