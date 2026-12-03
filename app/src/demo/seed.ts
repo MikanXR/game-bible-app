@@ -184,6 +184,7 @@ mentioned time at all.`);
 
   const bibleYaml = `name: Tidewatch
 tagline: Keep the last lighthouse. Guide ships home with nothing but light.
+logo: symbol:lighthouse
 members:
 - login: maya
   name: Maya

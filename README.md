@@ -289,7 +289,7 @@ in your bibles parses, and that every parent, link and pillar it refers to exist
 ```
 bibles/
   <game>/
-    bible.yaml              name, tagline, members, scopes, priorities, statuses, node types (edit with ⚙)
+    bible.yaml              name, tagline, logo, members, scopes, priorities, statuses, node types (edit with ⚙)
     nodes/<slug>.<id>.md    one file per node: YAML frontmatter + a Markdown doc
     comments/<id>.json      comment threads for a node
     assets/<id>/...         images and small media (≤10 MB) used in that node

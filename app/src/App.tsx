@@ -14,6 +14,7 @@ import { ChangesView, CutView, DecisionLog, GlossaryView, OpenList, PlaytestsVie
 import { PillarsView } from './components/PillarsView';
 import { ViewIcon } from './components/Icons';
 import { Loading } from './components/Loading';
+import { BibleLogo } from './components/BibleLogo';
 
 const VIEWS = [
   ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['pillars', 'Pillars'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
@@ -113,6 +114,7 @@ function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
       <div className="bible-grid">
         {bibles.map((b) => (
           <button key={b.slug} className="bible-card" onClick={() => onOpen(b.slug)}>
+            <BibleLogo name={b.name} slug={b.slug} logo={b.logo} size={48} />
             <span className="bible-name">{b.name}</span>
             {b.tagline && <span className="muted">{b.tagline}</span>}
           </button>
@@ -174,7 +176,8 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
     <div className={`app ${route.doc ? 'with-panel' : ''} ${ro ? 'ro' : ''}`}>
       <header className="topbar">
         <button className="brand" onClick={() => nav({ bible: null })} title="All bibles">
-          <span className="brand-mark" aria-hidden>◐</span>{st.meta?.name ?? route.bible}
+          <BibleLogo name={st.meta?.name ?? route.bible ?? ''} slug={route.bible ?? undefined} logo={st.meta?.logo} size={28} />
+          <span className="brand-name">{st.meta?.name ?? route.bible}</span>
         </button>
         {!ro && <button className="icon settings-btn" title="Bible settings: name, tagline, scopes" aria-label="Bible settings" onClick={() => setSettings(true)}>⚙</button>}
         {settings && <BibleSettings tree={tree} onClose={() => setSettings(false)} />}

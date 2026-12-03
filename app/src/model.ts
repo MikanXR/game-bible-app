@@ -80,6 +80,8 @@ export interface BibleMeta {
   statuses?: StatusDef[];
   types?: TypeDef[];
   priorities?: PriorityDef[];
+  /** initials (default) · symbol:<key> · emoji:<emoji> · image:<path in the bible folder> */
+  logo?: string;
 }
 
 // ---------- File format ----------
