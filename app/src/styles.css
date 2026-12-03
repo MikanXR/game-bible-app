@@ -122,7 +122,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .error-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 18px; background: var(--del); font-size: 14px; }
 
 .main { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
-.app.with-panel .main { grid-template-columns: minmax(0, 1fr) clamp(420px, 44vw, 760px); }
+/* --panel-w is set when someone drags the panel's edge; the panel never squeezes the main area below 320px. */
+.app.with-panel .main { grid-template-columns: minmax(0, 1fr) min(var(--panel-w, clamp(420px, 44vw, 760px)), calc(100vw - 320px)); }
 .main > .view { overflow: auto; }
 /* The map never scrolls; the outline scrolls inside itself. A scroll container here let
    hover changes toggle a scrollbar, which resized the map in a loop in Chrome. */
@@ -160,7 +161,13 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .legend-box { position: absolute; left: 16px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); max-width: calc(100% - 32px); }
 
 /* doc panel */
-.panel { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.panel { position: relative; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.panel-resizer { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; margin-left: -3px; z-index: 5; cursor: col-resize; touch-action: none; }
+.panel-resizer::after { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .12s; }
+.panel-resizer:hover::after, .panel-resizer:focus-visible::after, body.resizing-panel .panel-resizer::after { background: var(--accent); }
+.panel-resizer:focus-visible { outline: none; }
+body.resizing-panel { cursor: col-resize; user-select: none; }
+body.resizing-panel iframe { pointer-events: none; }
 .panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .panel-body { overflow: auto; padding: 16px 22px 60px; }
 .title-input { width: 100%; font: 500 28px/1.2 var(--serif); background: none; border: 0; border-bottom: 1px solid transparent; padding: 4px 0; border-radius: 0; }
@@ -313,6 +320,7 @@ textarea.merge { min-height: 380px; font: 13px/1.6 var(--mono); }
 @media (max-width: 900px) {
   .app.with-panel .main { grid-template-columns: minmax(0, 1fr); }
   .panel { position: absolute; inset: 0; z-index: 20; }
+  .panel-resizer { display: none; }
   .side { grid-template-columns: 1fr; }
   .search { order: 5; max-width: none; flex-basis: 100%; }
   .topbar { gap: 8px; padding: 8px 12px; }

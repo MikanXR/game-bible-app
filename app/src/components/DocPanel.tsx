@@ -15,6 +15,7 @@ import { History } from './History';
 import { Comments } from './Comments';
 import { CatalogTable, EntryFields } from './Catalog';
 import { BoardCanvas } from './BoardCanvas';
+import { PanelResizer } from './PanelResizer';
 
 export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   id: string; tree: Tree; terms: TermIndex; onNavigate: (id: string) => void; onClose: () => void; onZoom: (id: string) => void;
@@ -56,6 +57,7 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
 
   return (
     <aside className="panel" aria-label={`Doc: ${m.title}`}>
+      <PanelResizer />
       <header className="panel-head">
         <nav className="crumbs">
           {ancestors.map((a) => <button key={a.meta.id} className="link" onClick={() => onNavigate(a.meta.id)}>{a.meta.title}</button>)}
