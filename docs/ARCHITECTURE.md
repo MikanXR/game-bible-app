@@ -118,6 +118,7 @@ strips links, pillars and review flags that point at it.
 | `Catalog.tsx` | Catalog tables and catalog-entry fields |
 | `BoardCanvas.tsx` | The reference board canvas: pan/zoom, drag and resize pieces, captions. Pieces are `items` in the board's frontmatter |
 | `Views.tsx` | Open, Glossary, Decisions, Playtests, Cut and Changes pages |
+| `PillarsView.tsx` | The Pillars page: a column per pillar with the nodes tagged with it; nodes serving neighbouring pillars span them |
 | `History.tsx` | Per-node history and the diff viewer (`diff`) |
 | `SaveBar.tsx` | Unsaved-change count, commit message, conflict resolution |
 | `BibleSettings.tsx` | The ⚙ dialog: name, scopes, priorities, statuses, node types |

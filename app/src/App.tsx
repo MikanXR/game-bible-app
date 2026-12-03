@@ -11,9 +11,10 @@ import { buildTermIndex } from './components/Markdown';
 import { Outline } from './components/Outline';
 import { BibleSettings } from './components/BibleSettings';
 import { ChangesView, CutView, DecisionLog, GlossaryView, OpenList, PlaytestsView } from './components/Views';
+import { PillarsView } from './components/PillarsView';
 
 const VIEWS = [
-  ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
+  ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['pillars', 'Pillars'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
   ['playtests', 'Playtests'], ['changes', 'Changes'], ['cut', 'Parked'],
 ] as const;
 type View = (typeof VIEWS)[number][0];
@@ -261,6 +262,7 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
           </div>
         )}
         {route.view === 'open' && <OpenList tree={tree} onOpen={openFromList} />}
+        {route.view === 'pillars' && <PillarsView tree={tree} onOpen={openFromList} />}
         {route.view === 'glossary' && <GlossaryView tree={tree} onOpen={openFromList} />}
         {route.view === 'decisions' && <DecisionLog tree={tree} onOpen={openFromList} />}
         {route.view === 'playtests' && <PlaytestsView tree={tree} onOpen={openFromList} />}

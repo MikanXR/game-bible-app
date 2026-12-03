@@ -454,6 +454,30 @@ body.board-full-open { overflow: hidden; }
 .board-empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 @media (max-width: 700px) { .board-hint { display: none; } .board-tools input { width: 46vw; } }
 
+/* Pillars view */
+.pillars-view { max-width: 1500px; }
+.pillars-grid { display: grid; grid-auto-flow: row dense; gap: 10px; align-items: start; }
+.pillar-head { display: grid; gap: 6px; width: 100%; text-align: left; cursor: pointer; padding: 14px 14px 12px; border-radius: 10px;
+  border: 1px solid var(--line-strong); border-top: 3px solid var(--c, var(--accent)); background: var(--panel); color: var(--ink); height: 100%; }
+.pillar-head:hover { border-color: var(--accent); }
+.pillar-title { font: 500 19px/1.2 var(--serif); }
+.pillar-line { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.st-text { color: var(--c); }
+.pillar-empty { margin: 4px 2px; }
+.pcard { display: grid; gap: 3px; width: 100%; text-align: left; cursor: pointer; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.pcard:hover { border-color: var(--accent); }
+.pcard-title { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+.pcard-title .dot { flex: none; }
+.spans > .pcard { background: color-mix(in srgb, var(--accent) 8%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.pcard .also { color: var(--accent); }
+.pillars-list { display: grid; gap: 22px; }
+.pillars-list section { display: grid; gap: 8px; }
+.pstack { display: grid; gap: 8px; }
+.unserved { margin-top: 28px; }
+.unserved summary { cursor: pointer; font-weight: 500; margin-bottom: 8px; }
+.unserved .pstack { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
 /* ---------- Phones ----------
    Nothing may push the page or the detail panel sideways: rows stack, the view tabs scroll
    on their own line, and wide tables become stacked rows (catalogs default to cards). */
