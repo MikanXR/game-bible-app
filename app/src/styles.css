@@ -307,6 +307,7 @@ textarea.merge { min-height: 380px; font: 13px/1.6 var(--mono); }
 .outline-head { gap: 14px; margin-bottom: 8px; }
 .otree { list-style: none; margin: 0; padding: 0; }
 .orow { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 12px; border-radius: 6px; border: 1px solid transparent; min-height: 36px; }
+.orow:not(.adding) { cursor: pointer; }
 .orow:hover { background: var(--panel); }
 .orow:hover .oadd { opacity: 1; }
 .orow.selected { background: var(--panel-2); border-color: var(--line-strong); }
