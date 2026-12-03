@@ -1,0 +1,32 @@
+name = "game-bible"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# The site is only served on the custom domain behind Cloudflare Access.
+workers_dev = false
+preview_urls = false
+
+# Your site's address. Its domain must be on your Cloudflare account.
+routes = [{ pattern = "bible.example.com", custom_domain = true }]
+
+[assets]
+directory = "../app/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "game-bible-media"
+
+[vars]
+# The GitHub repo that holds your bibles (not this app's repo).
+REPO_OWNER = "your-github-username"
+REPO_NAME = "my-game-bibles"
+REPO_BRANCH = "main"
+# Fill these in after creating the Cloudflare Access application (README, step 6).
+ACCESS_TEAM_DOMAIN = ""   # e.g. "your-team.cloudflareaccess.com"
+ACCESS_AUD = ""           # the application's Audience (AUD) tag
+
+# Secrets (set with `npx wrangler secret put NAME`, never committed):
+#   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_SECRET
+#   GITHUB_APP_PRIVATE_KEY (optional: lets people read without GitHub)
