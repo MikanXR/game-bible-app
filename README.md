@@ -347,3 +347,7 @@ content repo's branch.
 app/        React + TypeScript front end (Vite); localBackend.ts is the dev-server backend
 worker/     Cloudflare Worker: serves the app, GitHub sign-in, GitHub API proxy, Access checks, R2 media
 ```
+
+## License
+
+[MIT](LICENSE). Your bibles are your own: the license covers this app's code, not the content you write with it.

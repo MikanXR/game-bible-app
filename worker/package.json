@@ -1,5 +1,6 @@
 {
   "name": "game-bible-worker",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
