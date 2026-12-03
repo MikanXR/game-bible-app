@@ -4,6 +4,11 @@ A private, git-backed design bible for games. Your design shows as a status-colo
 drill into, and each node has a doc with history, comments and links. Every **Save** is a git commit, so
 the whole bible is versioned in a GitHub repo you own.
 
+**[Try the demo →](https://aaronhedquist.github.io/game-bible-app/)** It's a sample bible for an
+invented game, and edits stay in your browser.
+
+![The map: each branch shows how much of it is settled, coloured by status](docs/screenshots/map.png)
+
 **Features**
 
 - **Map and Outline views.** Colour shows what's decided, open, in conflict or unexplored.
@@ -20,6 +25,13 @@ the whole bible is versioned in a GitHub repo you own.
   **scopes and priorities**.
 - **Your own statuses, node types, scopes and priorities**, edited per bible.
 - **Several bibles in one site**, one per game.
+
+| | |
+| --- | --- |
+| ![A decision in conflict, with its status, scope, priority and pillars](docs/screenshots/doc.png) | ![The outline beside a catalog of lenses](docs/screenshots/outline-catalog.png) |
+| **Docs.** Every node has a doc with status, scope, priority, the pillars it serves, links and comments. | **Outline and catalogs.** The same tree as a list you can drag to rearrange, and catalogs with your own fields. |
+| ![A reference board with captioned images](docs/screenshots/board.png) | ![The Open page: everything still unresolved, by status or priority](docs/screenshots/open.png) |
+| **Reference boards.** A zoomable canvas of images, clips and audio, with captions. | **What's open.** Everything unresolved or needing review, filtered and sorted. |
 
 The site runs on free plans of Cloudflare and GitHub. Access is limited to the people you list, and
 everyone who edits signs in with GitHub, so every change has a name on it.
