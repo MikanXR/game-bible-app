@@ -44,6 +44,8 @@ interface State {
   binaries: Map<string, PendingBinary>;
   head: string | null;
   loading: boolean;
+  /** The bible whose nodes are in `base` (set when loading finishes, even on error). */
+  loadedSlug: string | null;
   saving: boolean;
   error: string | null;
   conflicts: ConflictItem[] | null;
@@ -57,7 +59,7 @@ interface State {
 const state: State = {
   backend: null, user: null, needsLogin: false, bibles: [], bibleSlug: null, bibleMeta: null,
   base: new Map(), shas: new Map(), drafts: new Map(), binaries: new Map(), head: null,
-  loading: false, saving: false, error: null, conflicts: null, comments: new Map(), openComments: [], remoteHead: null, version: 0,
+  loading: false, loadedSlug: null, saving: false, error: null, conflicts: null, comments: new Map(), openComments: [], remoteHead: null, version: 0,
 };
 
 const listeners = new Set<() => void>();
@@ -182,6 +184,7 @@ export async function loadBible(slug: string) {
     state.error = (e as Error).message;
   } finally {
     state.loading = false;
+    state.loadedSlug = slug;
     emit();
   }
 }

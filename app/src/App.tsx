@@ -139,7 +139,7 @@ function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
 function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) => void }) {
   const tree = useTree();
   const ro = useStore((x) => !!x.user?.readOnly);
-  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, remote: x.remoteHead, bibles: x.bibles }));
+  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, loaded: x.loadedSlug, remote: x.remoteHead, bibles: x.bibles }));
 
   useEffect(() => {
     const t = setInterval(() => { if (document.visibilityState === 'visible') void checkRemote(); }, 45000);
@@ -167,7 +167,8 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
   // Until this bible's nodes are in (including the moment before loading starts), show a loading screen,
   // not an empty map and a doc panel saying the node doesn't exist.
   const bibleName = st.bibles.find((b) => b.slug === route.bible)?.name ?? route.bible;
-  if (st.slug !== route.bible || (st.loading && !tree.byId.size))
+  // `loaded` (not `loading`) decides: start-up can clear `loading` while this bible is still on its way.
+  if (st.loaded !== route.bible || st.slug !== route.bible)
     return <Loading title={`Opening ${bibleName}…`} detail={st.backend?.kind === 'github' ? 'Fetching its nodes from GitHub' : 'Reading its nodes'} />;
 
   const toggleStatus = (s: Status) => setFilter((f) => ({ ...f, statuses: { ...f.statuses, [s]: !statusShown(f, s) } }));
