@@ -24,8 +24,8 @@ REPO_OWNER = "MikanXR"
 REPO_NAME = "MikanPlans"
 REPO_BRANCH = "main"
 # Fill these in after creating the Cloudflare Access application (README, step 6).
-ACCESS_TEAM_DOMAIN = ""   # e.g. "your-team.cloudflareaccess.com"
-ACCESS_AUD = ""           # the application's Audience (AUD) tag
+ACCESS_TEAM_DOMAIN = "lingering-heart-92e2.cloudflareaccess.com"
+ACCESS_AUD = "add1c0b8a0f6000fb0dd86e1513670231c32559f4d7b576bc27f777deae31ea2"
 
 # Secrets (set with `npx wrangler secret put NAME`, never committed):
 #   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_SECRET
