@@ -16,6 +16,7 @@ import { Comments } from './Comments';
 import { CatalogTable, EntryFields } from './Catalog';
 import { BoardCanvas } from './BoardCanvas';
 import { PanelResizer } from './PanelResizer';
+import { LoadingInline } from './Loading';
 
 export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   id: string; tree: Tree; terms: TermIndex; onNavigate: (id: string) => void; onClose: () => void; onZoom: (id: string) => void;
@@ -24,6 +25,7 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   const hasDraft = useStore((s) => s.drafts.has(id));
   const isNew = useStore((s) => !s.base.has(id));
   const ro = useStore((s) => !!s.user?.readOnly);
+  const loading = useStore((s) => s.loading);
   const scopes = useScopes();
   const [editing, setEditing] = useState(false);
   const [statusNote, setStatusNote] = useState<{ status: Status; note: string } | null>(null);
@@ -38,7 +40,14 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   const pillars = useMemo(() => [...tree.byId.values()].filter((n) => behaviorOf(n.meta.type) === 'pillar' && !isParked(n.meta.status)), [tree]);
 
   if (!node) {
-    return <aside className="panel"><header className="panel-head"><button className="icon" onClick={onClose}>×</button></header><p className="pad muted">This node no longer exists.</p></aside>;
+    return (
+      <aside className="panel">
+        <header className="panel-head"><span className="spacer" /><button className="icon" onClick={onClose} aria-label="Close">×</button></header>
+        {loading
+          ? <LoadingInline label="Loading…" />
+          : <p className="pad muted">There's no node with this link. It may have been deleted, or the link is out of date.</p>}
+      </aside>
+    );
   }
   const m = node.meta;
   const b = behaviorOf(m.type);

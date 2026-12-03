@@ -111,6 +111,9 @@ async function persistDrafts() {
 
 // ---------- Boot ----------
 
+/** Settles once the list of bibles (with their settings) has loaded; loadBible waits for it. */
+let biblesReady: Promise<void> = Promise.resolve();
+
 export async function boot(backend: Backend) {
   state.backend = backend;
   state.loading = true;
@@ -118,7 +121,8 @@ export async function boot(backend: Backend) {
   try {
     state.user = await backend.me();
     if (!state.user) { state.needsLogin = true; return; }
-    await refreshBibles();
+    biblesReady = refreshBibles();
+    await biblesReady;
   } catch (e) {
     state.error = (e as Error).message;
   } finally {
@@ -148,7 +152,9 @@ export async function loadBible(slug: string) {
   state.error = null;
   emit();
   try {
-    const [files, head] = await Promise.all([b.loadDir(`bibles/${slug}/nodes`), b.head()]);
+    // The bible's settings (statuses, types…) come from the list; without them its nodes would be
+    // shown with the default schema.
+    const [files, head] = await Promise.all([b.loadDir(`bibles/${slug}/nodes`), b.head(), biblesReady.catch(() => {})]);
     state.base = new Map();
     state.shas = new Map();
     const errors: string[] = [];

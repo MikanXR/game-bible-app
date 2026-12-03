@@ -13,6 +13,7 @@ import { BibleSettings } from './components/BibleSettings';
 import { ChangesView, CutView, DecisionLog, GlossaryView, OpenList, PlaytestsView } from './components/Views';
 import { PillarsView } from './components/PillarsView';
 import { ViewIcon } from './components/Icons';
+import { Loading } from './components/Loading';
 
 const VIEWS = [
   ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['pillars', 'Pillars'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
@@ -73,7 +74,9 @@ export function App() {
       </div>
     );
   }
-  if (!s.user) return <div className="splash"><p className="muted">{s.error ?? 'Loading…'}</p></div>;
+  if (!s.user) return s.error
+    ? <div className="splash"><p className="error">{s.error}</p><button className="btn" onClick={() => location.reload()}>Try again</button></div>
+    : <Loading title="Opening the design bible…" detail={s.backend?.kind === 'github' ? 'Checking your sign-in' : undefined} />;
   if (!route.bible) return <BibleList onOpen={(b) => nav({ bible: b, view: 'map', focus: null, doc: null })} />;
   return <BibleScreen route={route} nav={nav} />;
 }
@@ -134,7 +137,7 @@ function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
 function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) => void }) {
   const tree = useTree();
   const ro = useStore((x) => !!x.user?.readOnly);
-  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, remote: x.remoteHead }));
+  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, remote: x.remoteHead, bibles: x.bibles }));
 
   useEffect(() => {
     const t = setInterval(() => { if (document.visibilityState === 'visible') void checkRemote(); }, 45000);
@@ -159,7 +162,11 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
   const open = (id: string) => nav({ doc: id });
   const openFromList = (id: string) => nav({ view: 'map', doc: id, focus: tree.get(id)?.meta.parent ?? null });
 
-  if (st.loading && !tree.byId.size) return <div className="splash"><p className="muted">Loading {route.bible}…</p></div>;
+  // Until this bible's nodes are in (including the moment before loading starts), show a loading screen,
+  // not an empty map and a doc panel saying the node doesn't exist.
+  const bibleName = st.bibles.find((b) => b.slug === route.bible)?.name ?? route.bible;
+  if (st.slug !== route.bible || (st.loading && !tree.byId.size))
+    return <Loading title={`Opening ${bibleName}…`} detail={st.backend?.kind === 'github' ? 'Fetching its nodes from GitHub' : 'Reading its nodes'} />;
 
   const toggleStatus = (s: Status) => setFilter((f) => ({ ...f, statuses: { ...f.statuses, [s]: !statusShown(f, s) } }));
 
