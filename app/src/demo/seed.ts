@@ -81,7 +81,7 @@ cliff or fog.
 | Fog | Loses half its reach |
 
 A ship moves toward the brightest beam it can see. Two beams on one ship cancel out, so it stops.`);
-  const lenses = node('lenses', 'Lens types', 'catalog', 'leaning', 'beam01', { scope: 'slice', priority: 'high',
+  const lenses = node('lenses', 'Lens types', 'catalog', 'leaning', 'beam01', { scope: 'slice', priority: 'high', pillars: ['plight', 'pboxx1'],
     schema: [{ key: 'effect', label: 'Effect', type: 'longtext' }, { key: 'unlock', label: 'Unlock', type: 'text' }, { key: 'nights', label: 'First night', type: 'number' }] },
     'Every lens the keeper can place in the lamp room.');
   const lMirror = node('lmirr1', 'Mirror', 'entry', 'built', 'lenses', { fields: { effect: 'Turns the beam 90 degrees.', unlock: 'Start', nights: 1 } });
@@ -136,20 +136,20 @@ See [[Tide timer causes panic]].`);
   const skiff = node('skiff1', 'Fishing skiff', 'entry', 'built', 'ships1', { fields: { follows: 'Any beam', speed: 2, notes: 'The first ship. Forgiving.' } });
   const packet = node('packet', 'Mail packet', 'entry', 'decided', 'ships1', { fields: { follows: 'Brightest beam only', speed: 3, notes: 'Carries the letters for the day loop.' } });
   const barque = node('barque', 'Ghost barque', 'entry', 'open', 'ships1', { fields: { follows: 'Red only', speed: 1, notes: 'Only seen in fog. Is it real?' } });
-  const tides = node('tides1', 'Tides', 'system', 'leaning', 'sea001', { scope: 'slice', priority: 'high', pillars: ['pboxx1'],
+  const tides = node('tides1', 'Tides', 'system', 'leaning', 'sea001', { scope: 'slice', priority: 'high', pillars: ['pboxx1', 'pcalm1'],
     links: [{ rel: 'affects', to: 'night1' }],
     needsReview: [{ from: 'fail01', at: day(2), by: 'jonah', reason: 'Status changed to Conflict' }] }, `
 The [[Tide clock]] raises and lowers the water every few minutes, opening and closing channels between islands.
 The player sees the next tide coming on the clock face, never a countdown.`);
-  const fog = node('fog001', 'Fog', 'system', 'unexplored', 'sea001', { scope: 'launch', priority: 'low' });
+  const fog = node('fog001', 'Fog', 'system', 'unexplored', 'sea001', { scope: 'launch', priority: 'low', pillars: ['pboxx1'] });
 
   // ---- World ----
-  const keeper = node('keeper', 'The keeper', 'character', 'leaning', 'world1', { priority: 'medium' }, `
+  const keeper = node('keeper', 'The keeper', 'character', 'leaning', 'world1', { priority: 'medium', pillars: ['plight', 'pcalm1'] }, `
 Sixty-ish, alone, came to the island after something on the mainland went wrong. We learn what through the
 letters, slowly. Never seen up close; we see the keeper's hands and the log.`);
   const isles = node('isles1', 'The archipelago', 'place', 'open', 'world1', {}, `
 Seven islands that drift a little each night. The chart in the lamp room is always slightly wrong.`);
-  const letters = node('letter', 'Letters from the mainland', 'decision', 'open', 'world1', { scope: 'later', priority: 'low', links: [{ rel: 'depends', to: 'packet' }] }, `
+  const letters = node('letter', 'Letters from the mainland', 'decision', 'open', 'world1', { scope: 'later', priority: 'low', pillars: ['pcalm1'], links: [{ rel: 'depends', to: 'packet' }] }, `
 Story arrives with the mail packet. If the packet is lost, so is that day's letter. Too punishing?`);
 
   // ---- Art & audio ----
@@ -162,7 +162,7 @@ Story arrives with the mail packet. If the packet is lost, so is that day's lett
     ] });
   const artDir = node('artdir', 'Art direction', 'note', 'leaning', 'art001', { pillars: ['pcalm1'] }, `
 Flat shapes, soft gradients, one warm light source. Night is navy, not black. See [[Mood board]].`);
-  const sound = node('sound1', 'Sound of the lamp', 'note', 'unexplored', 'art001');
+  const sound = node('sound1', 'Sound of the lamp', 'note', 'unexplored', 'art001', { pillars: ['pcalm1'] });
 
   // ---- Playtests ----
   const pt1 = node('pt0001', 'Players read split beams easily', 'evidence', 'decided', 'tests1', { date: day(9), session: 'Paper prototype #2',
@@ -184,6 +184,7 @@ mentioned time at all.`);
 
   const bibleYaml = `name: Tidewatch
 tagline: Keep the last lighthouse. Guide ships home with nothing but light.
+logo: symbol:lighthouse
 members:
 - login: maya
   name: Maya

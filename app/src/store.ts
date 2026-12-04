@@ -44,6 +44,8 @@ interface State {
   binaries: Map<string, PendingBinary>;
   head: string | null;
   loading: boolean;
+  /** The bible whose nodes are in `base` (set when loading finishes, even on error). */
+  loadedSlug: string | null;
   saving: boolean;
   error: string | null;
   conflicts: ConflictItem[] | null;
@@ -57,7 +59,7 @@ interface State {
 const state: State = {
   backend: null, user: null, needsLogin: false, bibles: [], bibleSlug: null, bibleMeta: null,
   base: new Map(), shas: new Map(), drafts: new Map(), binaries: new Map(), head: null,
-  loading: false, saving: false, error: null, conflicts: null, comments: new Map(), openComments: [], remoteHead: null, version: 0,
+  loading: false, loadedSlug: null, saving: false, error: null, conflicts: null, comments: new Map(), openComments: [], remoteHead: null, version: 0,
 };
 
 const listeners = new Set<() => void>();
@@ -111,6 +113,9 @@ async function persistDrafts() {
 
 // ---------- Boot ----------
 
+/** Settles once the list of bibles (with their settings) has loaded; loadBible waits for it. */
+let biblesReady: Promise<void> = Promise.resolve();
+
 export async function boot(backend: Backend) {
   state.backend = backend;
   state.loading = true;
@@ -118,7 +123,8 @@ export async function boot(backend: Backend) {
   try {
     state.user = await backend.me();
     if (!state.user) { state.needsLogin = true; return; }
-    await refreshBibles();
+    biblesReady = refreshBibles();
+    await biblesReady;
   } catch (e) {
     state.error = (e as Error).message;
   } finally {
@@ -135,7 +141,7 @@ export async function refreshBibles() {
     const f = await b.readFile(`bibles/${slug}/bible.yaml`);
     if (!f) continue;
     const m = (YAML.parse(f.text) ?? {}) as Partial<BibleMeta>;
-    metas.push({ slug, name: m.name ?? slug, tagline: m.tagline, members: m.members, scopes: m.scopes, statuses: m.statuses, types: m.types, priorities: m.priorities });
+    metas.push({ slug, name: m.name ?? slug, tagline: m.tagline, members: m.members, scopes: m.scopes, statuses: m.statuses, types: m.types, priorities: m.priorities, logo: typeof m.logo === 'string' ? m.logo : undefined });
   }
   state.bibles = metas.sort((a, b2) => a.name.localeCompare(b2.name));
   emit();
@@ -148,7 +154,9 @@ export async function loadBible(slug: string) {
   state.error = null;
   emit();
   try {
-    const [files, head] = await Promise.all([b.loadDir(`bibles/${slug}/nodes`), b.head()]);
+    // The bible's settings (statuses, types…) come from the list; without them its nodes would be
+    // shown with the default schema.
+    const [files, head] = await Promise.all([b.loadDir(`bibles/${slug}/nodes`), b.head(), biblesReady.catch(() => {})]);
     state.base = new Map();
     state.shas = new Map();
     const errors: string[] = [];
@@ -176,6 +184,7 @@ export async function loadBible(slug: string) {
     state.error = (e as Error).message;
   } finally {
     state.loading = false;
+    state.loadedSlug = slug;
     emit();
   }
 }
@@ -559,7 +568,11 @@ export function scopeLabel(key: string | undefined): string {
 }
 
 /** Save name, tagline and scopes to bible.yaml as one commit; members and anything else are kept. */
-export async function saveBibleSettings(patch: { name: string; tagline: string; scopes: ScopeDef[]; statuses: StatusDef[]; types: TypeDef[]; priorities: PriorityDef[] }) {
+export async function saveBibleSettings(patch: {
+  name: string; tagline: string; scopes: ScopeDef[]; statuses: StatusDef[]; types: TypeDef[]; priorities: PriorityDef[];
+  /** The logo string; with `logoFile`, the new image to upload (its path goes in `logo`). */
+  logo?: string; logoFile?: { path: string; base64: string };
+}) {
   if (isReadOnly()) throw new Error('Sign in with GitHub to change settings');
   const b = state.backend!;
   const slug = state.bibleSlug!;
@@ -573,10 +586,18 @@ export async function saveBibleSettings(patch: { name: string; tagline: string; 
     doc.set('statuses', patch.statuses.map((s) => ({ key: s.key, label: s.label, color: s.color, kind: s.kind, ...(s.hint ? { hint: s.hint } : {}), ...(s.default ? { default: true } : {}) })));
     doc.set('types', patch.types.map((t) => ({ key: t.key, label: t.label, behavior: t.behavior, ...(t.priority !== undefined ? { priority: t.priority } : {}), ...(t.template ? { template: t.template } : {}) })));
     doc.set('priorities', patch.priorities.map((p) => ({ key: p.key, label: p.label, color: p.color })));
-    const r = await b.commit([{ path, text: doc.toString({ lineWidth: 0, indentSeq: false }), baseSha: f?.sha ?? null }],
-      `Update ${patch.name} settings`);
+    if (patch.logo && patch.logo !== 'initials') doc.set('logo', patch.logo); else doc.delete('logo');
+    const changes: FileChange[] = [{ path, text: doc.toString({ lineWidth: 0, indentSeq: false }), baseSha: f?.sha ?? null }];
+    // Upload a new logo image, and remove the previous one so old logos don't pile up.
+    const oldImage = /^image:(.+)$/.exec(state.bibleMeta?.logo ?? '')?.[1];
+    if (patch.logoFile) changes.push({ path: patch.logoFile.path, base64: patch.logoFile.base64, baseSha: null });
+    if (oldImage && patch.logo !== `image:${oldImage}`) {
+      const old = await b.readFile(`bibles/${slug}/${oldImage}`).catch(() => null);
+      if (old) changes.push({ path: `bibles/${slug}/${oldImage}`, delete: true, baseSha: old.sha });
+    }
+    const r = await b.commit(changes, `Update ${patch.name} settings`);
     if (r.ok) {
-      const meta = { ...(state.bibleMeta ?? { slug }), name: patch.name, tagline: patch.tagline || undefined, scopes: patch.scopes, statuses: patch.statuses, types: patch.types, priorities: patch.priorities };
+      const meta = { ...(state.bibleMeta ?? { slug }), name: patch.name, tagline: patch.tagline || undefined, scopes: patch.scopes, statuses: patch.statuses, types: patch.types, priorities: patch.priorities, logo: patch.logo && patch.logo !== 'initials' ? patch.logo : undefined };
       setSchema(meta.statuses, meta.types, meta.priorities);
       state.bibleMeta = meta;
       state.bibles = state.bibles.map((x) => (x.slug === slug ? meta : x));

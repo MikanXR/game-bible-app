@@ -11,9 +11,13 @@ import { buildTermIndex } from './components/Markdown';
 import { Outline } from './components/Outline';
 import { BibleSettings } from './components/BibleSettings';
 import { ChangesView, CutView, DecisionLog, GlossaryView, OpenList, PlaytestsView } from './components/Views';
+import { PillarsView } from './components/PillarsView';
+import { ViewIcon } from './components/Icons';
+import { Loading } from './components/Loading';
+import { BibleLogo } from './components/BibleLogo';
 
 const VIEWS = [
-  ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
+  ['map', 'Map'], ['outline', 'Outline'], ['open', 'Open'], ['pillars', 'Pillars'], ['glossary', 'Glossary'], ['decisions', 'Decisions'],
   ['playtests', 'Playtests'], ['changes', 'Changes'], ['cut', 'Parked'],
 ] as const;
 type View = (typeof VIEWS)[number][0];
@@ -71,7 +75,9 @@ export function App() {
       </div>
     );
   }
-  if (!s.user) return <div className="splash"><p className="muted">{s.error ?? 'Loading…'}</p></div>;
+  if (!s.user) return s.error
+    ? <div className="splash"><p className="error">{s.error}</p><button className="btn" onClick={() => location.reload()}>Try again</button></div>
+    : <Loading title="Opening the design bible…" detail={s.backend?.kind === 'github' ? 'Checking your sign-in' : undefined} />;
   if (!route.bible) return <BibleList onOpen={(b) => nav({ bible: b, view: 'map', focus: null, doc: null })} />;
   return <BibleScreen route={route} nav={nav} />;
 }
@@ -108,6 +114,7 @@ function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
       <div className="bible-grid">
         {bibles.map((b) => (
           <button key={b.slug} className="bible-card" onClick={() => onOpen(b.slug)}>
+            <BibleLogo name={b.name} slug={b.slug} logo={b.logo} size={48} />
             <span className="bible-name">{b.name}</span>
             {b.tagline && <span className="muted">{b.tagline}</span>}
           </button>
@@ -132,7 +139,7 @@ function BibleList({ onOpen }: { onOpen: (slug: string) => void }) {
 function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) => void }) {
   const tree = useTree();
   const ro = useStore((x) => !!x.user?.readOnly);
-  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, remote: x.remoteHead }));
+  const st = useStore((x) => ({ loading: x.loading, error: x.error, meta: x.bibleMeta, user: x.user, head: x.head, backend: x.backend, slug: x.bibleSlug, loaded: x.loadedSlug, remote: x.remoteHead, bibles: x.bibles }));
 
   useEffect(() => {
     const t = setInterval(() => { if (document.visibilityState === 'visible') void checkRemote(); }, 45000);
@@ -157,7 +164,12 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
   const open = (id: string) => nav({ doc: id });
   const openFromList = (id: string) => nav({ view: 'map', doc: id, focus: tree.get(id)?.meta.parent ?? null });
 
-  if (st.loading && !tree.byId.size) return <div className="splash"><p className="muted">Loading {route.bible}…</p></div>;
+  // Until this bible's nodes are in (including the moment before loading starts), show a loading screen,
+  // not an empty map and a doc panel saying the node doesn't exist.
+  const bibleName = st.bibles.find((b) => b.slug === route.bible)?.name ?? route.bible;
+  // `loaded` (not `loading`) decides: start-up can clear `loading` while this bible is still on its way.
+  if (st.loaded !== route.bible || st.slug !== route.bible)
+    return <Loading title={`Opening ${bibleName}…`} detail={st.backend?.kind === 'github' ? 'Fetching its nodes from GitHub' : 'Reading its nodes'} />;
 
   const toggleStatus = (s: Status) => setFilter((f) => ({ ...f, statuses: { ...f.statuses, [s]: !statusShown(f, s) } }));
 
@@ -165,22 +177,26 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
     <div className={`app ${route.doc ? 'with-panel' : ''} ${ro ? 'ro' : ''}`}>
       <header className="topbar">
         <button className="brand" onClick={() => nav({ bible: null })} title="All bibles">
-          <span className="brand-mark" aria-hidden>◐</span>{st.meta?.name ?? route.bible}
+          <BibleLogo name={st.meta?.name ?? route.bible ?? ''} slug={route.bible ?? undefined} logo={st.meta?.logo} size={28} />
+          <span className="brand-name">{st.meta?.name ?? route.bible}</span>
         </button>
         {!ro && <button className="icon settings-btn" title="Bible settings: name, tagline, scopes" aria-label="Bible settings" onClick={() => setSettings(true)}>⚙</button>}
         {settings && <BibleSettings tree={tree} onClose={() => setSettings(false)} />}
         <nav className="views">
           {VIEWS.filter(([v]) => v !== 'outline').map(([v, label]) => (
             <button key={v} className={route.view === v || (v === 'map' && route.view === 'outline') ? 'on' : ''}
+              ref={(el) => { if (el && (route.view === v || (v === 'map' && route.view === 'outline'))) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
               onClick={() => nav({ view: v === 'map' ? lastLayout() : v })}>
-              {v === 'cut' ? parkedLabel() : label}{v === 'changes' && unseen > 0 && <span className="count">{unseen}</span>}
+              <ViewIcon name={v} />{v === 'cut' ? parkedLabel() : label}{v === 'changes' && unseen > 0 && <span className="count">{unseen}</span>}
             </button>
           ))}
         </nav>
         <div className="search"><NodePicker tree={tree} placeholder="Search…" onPick={(id) => id && openFromList(id)} /></div>
-        {ro
-          ? <a className="btn small" href={st.backend?.loginUrl() ?? '#'} title="You're reading. Sign in with GitHub to edit and comment.">Sign in to edit</a>
-          : <SaveBar tree={tree} onOpen={open} />}
+        <div className="save-slot">
+          {ro
+            ? <a className="btn small" href={st.backend?.loginUrl() ?? '#'} title="You're reading. Sign in with GitHub to edit and comment.">Sign in to edit</a>
+            : <SaveBar tree={tree} onOpen={open} />}
+        </div>
         <span className="who small" title={st.backend?.label}>{st.user?.name}{ro ? ' · reading' : ''}{st.backend?.kind === 'local' ? ' · local' : ''}</span>
       </header>
 
@@ -215,37 +231,37 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
                 label={route.view === 'map' && route.focus ? tree.get(route.focus)?.meta.title : st.meta?.name}
                 onCreated={(id) => nav({ doc: id })} />}
               <button className={`btn ghost small ${showFilters ? 'on' : ''}`} onClick={() => setShowFilters(!showFilters)}>Filters{filterCount(filter) ? ` (${filterCount(filter)})` : ''}</button>
+              {showFilters && (
+                <div className="filters">
+                  <div className="chips">
+                    {statusKeys().map((s) => (
+                      <button key={s} className={`chip ${statusShown(filter, s) ? 'on' : ''}`} onClick={() => toggleStatus(s)}>
+                        <i className={`dot st-${s}`} />{statusInfo(s).label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="row">
+                    <select value={filter.pillar ?? ''} onChange={(e) => setFilter({ ...filter, pillar: e.target.value || null })}>
+                      <option value="">Any pillar</option>
+                      <option value="none">Serves no pillar</option>
+                      {pillars.map((p) => <option key={p.meta.id} value={p.meta.id}>{p.meta.title}</option>)}
+                    </select>
+                    <select value={filter.scope ?? ''} onChange={(e) => setFilter({ ...filter, scope: e.target.value || null })}>
+                      <option value="">Any scope</option>
+                      {scopes.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                    </select>
+                    <select value={filter.priority ?? ''} onChange={(e) => setFilter({ ...filter, priority: e.target.value || null })}>
+                      <option value="">Any priority</option>
+                      {priorityDefs().map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                      <option value="none">No priority set</option>
+                    </select>
+                    <label className="check small"><input type="checkbox" checked={filter.reviewOnly} onChange={(e) => setFilter({ ...filter, reviewOnly: e.target.checked })} /> Needs review</label>
+                    <input value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder="Highlight text…" />
+                    <button className="link small" onClick={() => setFilter(defaultFilter())}>Reset</button>
+                  </div>
+                </div>
+              )}
             </div>
-            {showFilters && (
-              <div className="filters">
-                <div className="chips">
-                  {statusKeys().map((s) => (
-                    <button key={s} className={`chip ${statusShown(filter, s) ? 'on' : ''}`} onClick={() => toggleStatus(s)}>
-                      <i className={`dot st-${s}`} />{statusInfo(s).label}
-                    </button>
-                  ))}
-                </div>
-                <div className="row">
-                  <select value={filter.pillar ?? ''} onChange={(e) => setFilter({ ...filter, pillar: e.target.value || null })}>
-                    <option value="">Any pillar</option>
-                    <option value="none">Serves no pillar</option>
-                    {pillars.map((p) => <option key={p.meta.id} value={p.meta.id}>{p.meta.title}</option>)}
-                  </select>
-                  <select value={filter.scope ?? ''} onChange={(e) => setFilter({ ...filter, scope: e.target.value || null })}>
-                    <option value="">Any scope</option>
-                    {scopes.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                  </select>
-                  <select value={filter.priority ?? ''} onChange={(e) => setFilter({ ...filter, priority: e.target.value || null })}>
-                    <option value="">Any priority</option>
-                    {priorityDefs().map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-                    <option value="none">No priority set</option>
-                  </select>
-                  <label className="check small"><input type="checkbox" checked={filter.reviewOnly} onChange={(e) => setFilter({ ...filter, reviewOnly: e.target.checked })} /> Needs review</label>
-                  <input value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder="Highlight text…" />
-                  <button className="link small" onClick={() => setFilter(defaultFilter())}>Reset</button>
-                </div>
-              </div>
-            )}
             {route.view === 'map' ? (
               <>
                 <MapView tree={tree} focus={route.focus && tree.get(route.focus) ? route.focus : null} filter={filter} selected={route.doc}
@@ -258,6 +274,7 @@ function BibleScreen({ route, nav }: { route: Route; nav: (p: Partial<Route>) =>
           </div>
         )}
         {route.view === 'open' && <OpenList tree={tree} onOpen={openFromList} />}
+        {route.view === 'pillars' && <PillarsView tree={tree} onOpen={openFromList} />}
         {route.view === 'glossary' && <GlossaryView tree={tree} onOpen={openFromList} />}
         {route.view === 'decisions' && <DecisionLog tree={tree} onOpen={openFromList} />}
         {route.view === 'playtests' && <PlaytestsView tree={tree} onOpen={openFromList} />}
@@ -281,7 +298,7 @@ function AddHere({ focus, label, onCreated }: { focus: string | null; label?: st
   const [type, setType] = useState<NodeType>(pickDefault);
   const [title, setTitle] = useState('');
   useEffect(() => { setType(pickDefault()); }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!open) return <button className="btn ghost small" onClick={() => setOpen(true)}>+ Add {focus ? 'here' : 'top-level node'}</button>;
+  if (!open) return <button className="btn ghost small add-here" onClick={() => setOpen(true)}>+ Add{focus ? ' here' : <span className="wide-only"> top-level node</span>}</button>;
   return (
     <form className="row add-here" onSubmit={(e) => {
       e.preventDefault();

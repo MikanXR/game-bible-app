@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { type ScopeDef, Tree, slugify } from '../model';
 import { getState, saveBibleSettings, scopesOf, updateNode } from '../store';
+import { b64FromBytes } from '../backend/types';
+import { BibleLogo, EMOJIS, type LogoKind, SYMBOLS, parseLogo, prepareLogo } from './BibleLogo';
 import {
   BEHAVIORS, type Behavior, type PriorityDef, STATUS_KINDS, type StatusDef, type StatusKind, type TypeDef, defaultStatus,
   priorityDefs, statusDefs, typeDefs, typeHasPriority,
@@ -39,6 +41,8 @@ export function BibleSettings({ tree, onClose }: { tree: Tree; onClose: () => vo
   /** Removed status/type key -> key to move its nodes to. */
   const [statusMoves, setStatusMoves] = useState<Record<string, string>>({});
   const [typeMoves, setTypeMoves] = useState<Record<string, string>>({});
+  const [logo, setLogo] = useState(meta?.logo ?? 'initials');
+  const [logoFile, setLogoFile] = useState<{ path: string; base64: string; preview: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -72,6 +76,7 @@ export function BibleSettings({ tree, onClose }: { tree: Tree; onClose: () => vo
         statuses: statuses.map((s) => ({ ...s, label: s.label.trim(), hint: s.hint?.trim() || undefined })),
         types: types.map((t) => ({ ...t, label: t.label.trim(), template: t.template || undefined })),
         priorities: priorities.map((p) => ({ ...p, label: p.label.trim() })),
+        logo, logoFile: logoFile && logo === `image:${logoFile.path.replace(`bibles/${meta?.slug}/`, '')}` ? logoFile : undefined,
       });
       // Moving nodes off removed scopes, statuses and types is an ordinary edit, saved with the next Save.
       for (const n of nodes) {
@@ -91,7 +96,7 @@ export function BibleSettings({ tree, onClose }: { tree: Tree; onClose: () => vo
       <div className="modal settings" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Bible settings">
         <header className="modal-head">
           <strong>Bible settings</strong>
-          <div className="seg">
+          <div className="seg settings-tabs">
             {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
               <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{TAB_LABEL[t]}</button>
             ))}
@@ -103,6 +108,8 @@ export function BibleSettings({ tree, onClose }: { tree: Tree; onClose: () => vo
             <>
               <label className="block">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
               <label className="block">Tagline<input value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="One-line pitch" /></label>
+              <LogoPicker name={name || meta?.name || ''} slug={meta?.slug ?? ''} logo={logo} preview={logoFile?.preview ?? null}
+                onChange={setLogo} onUpload={setLogoFile} onError={setErr} />
             </>
           )}
 
@@ -262,6 +269,81 @@ function Reassign<T extends { key: string; label: string }>({ title, removed, op
           </select>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Choose the bible's logo: its initials, a symbol, an emoji, or an uploaded image. */
+function LogoPicker({ name, slug, logo, preview, onChange, onUpload, onError }: {
+  name: string; slug: string; logo: string; preview: string | null;
+  onChange: (logo: string) => void;
+  onUpload: (f: { path: string; base64: string; preview: string }) => void;
+  onError: (msg: string) => void;
+}) {
+  const cur = parseLogo(logo);
+  const [kind, setKind] = useState<LogoKind>(cur.kind);
+  const [custom, setCustom] = useState('');
+  const KINDS: [LogoKind, string][] = [['initials', 'Initials'], ['symbol', 'Symbol'], ['emoji', 'Emoji'], ['image', 'Image']];
+
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.type)) { onError('Use a PNG, JPEG, WebP, GIF or SVG image.'); return; }
+    if (file.size > 5 * 1024 * 1024) { onError('That image is over 5 MB; try a smaller one.'); return; }
+    try {
+      const { blob, ext } = await prepareLogo(file);
+      const rel = `assets/_bible/logo-${Date.now().toString(36)}.${ext}`;
+      const base64 = b64FromBytes(new Uint8Array(await blob.arrayBuffer()));
+      onUpload({ path: `bibles/${slug}/${rel}`, base64, preview: URL.createObjectURL(blob) });
+      onChange(`image:${rel}`);
+    } catch (e) { onError(`Couldn't read that image: ${(e as Error).message}`); }
+  };
+
+  return (
+    <div className="logo-picker">
+      <span className="label">Logo</span>
+      <div className="row logo-row">
+        <BibleLogo name={name} slug={slug} logo={logo} size={56} preview={cur.kind === 'image' ? preview : null} />
+        <div className="seg" role="group" aria-label="Logo style">
+          {KINDS.map(([k, label]) => (
+            <button key={k} type="button" className={kind === k ? 'on' : ''} onClick={() => { setKind(k); if (k === 'initials') onChange('initials'); }}>{label}</button>
+          ))}
+        </div>
+      </div>
+      {kind === 'initials' && <p className="muted small">The first letters of the bible's name, on the accent colour.</p>}
+      {kind === 'symbol' && (
+        <div className="logo-grid">
+          {Object.entries(SYMBOLS).map(([k, el]) => (
+            <button key={k} type="button" className={logo === `symbol:${k}` ? 'on' : ''} title={k} aria-label={k} onClick={() => onChange(`symbol:${k}`)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{el}</svg>
+            </button>
+          ))}
+        </div>
+      )}
+      {kind === 'emoji' && (
+        <>
+          <div className="logo-grid emoji">
+            {EMOJIS.map((e) => <button key={e} type="button" className={logo === `emoji:${e}` ? 'on' : ''} onClick={() => onChange(`emoji:${e}`)}>{e}</button>)}
+          </div>
+          <label className="block small">Or paste any emoji
+            <input value={custom} maxLength={16} placeholder="e.g. 🦉" onChange={(e) => {
+              setCustom(e.target.value);
+              const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl
+                ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(e.target.value.trim())][0]?.segment
+                : [...e.target.value.trim()][0];
+              if (seg) onChange(`emoji:${seg}`);
+            }} />
+          </label>
+        </>
+      )}
+      {kind === 'image' && (
+        <div className="row">
+          <label className="btn small">
+            {cur.kind === 'image' ? 'Replace image…' : 'Upload image…'}
+            <input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+          <span className="muted small">Square works best. Resized to 256px; saved with the settings.</span>
+        </div>
+      )}
     </div>
   );
 }

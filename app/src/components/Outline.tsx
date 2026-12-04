@@ -91,6 +91,9 @@ export function Outline({ tree, filter, selected, onOpen }: {
           }}
           onDragLeave={() => setDrop((d) => (d?.id === id ? null : d))}
           onDrop={(e) => { e.preventDefault(); doDrop(n); setDrag(null); setDrop(null); }}
+          // Anywhere on the row acts like the title; its own buttons (expand, add) keep their jobs.
+          onClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, form')) onOpen(id); }}
+          onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, form') && kids.length) toggle(id); }}
         >
           <button className="twisty" aria-label={isOpen ? 'Collapse' : 'Expand'} disabled={!kids.length}
             onClick={() => toggle(id)}>{kids.length ? (isOpen ? '▾' : '▸') : ''}</button>
