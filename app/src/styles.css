@@ -591,3 +591,31 @@ body.board-full-open { overflow: hidden; }
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: load-spin .8s linear infinite; }
 @keyframes load-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .load-ring, .spin { animation-duration: 4s; } }
+
+/* Presenting a doc */
+body.presenting { overflow: hidden; }
+.presenter { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
+.presenter:fullscreen { background: var(--bg); }
+.present-progress { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transition: transform .1s linear; z-index: 2; }
+.present-bar { display: flex; gap: 6px; align-items: center; padding: 12px 16px; opacity: .35; transition: opacity .2s; position: absolute; left: 0; right: 0; top: 3px; z-index: 1; }
+.present-bar:hover, .present-bar:focus-within { opacity: 1; }
+.present-bar .btn { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.present-scroll { flex: 1; overflow-y: auto; scroll-padding-top: 24px; outline: none; }
+.present-page { max-width: 34em; margin: 0 auto; padding: clamp(64px, 12vh, 140px) clamp(20px, 5vw, 48px) 30vh; line-height: 1.65; }
+.present-kicker { font-size: .7em; letter-spacing: .02em; color: var(--muted); margin: 0 0 .6em; }
+.present-title { font: 500 2.3em/1.1 var(--serif); margin: 0 0 .35em; text-wrap: balance; }
+.present-status { display: inline-flex; align-items: center; gap: .45em; font-size: .7em; color: var(--c); margin: 0 0 2.2em; }
+.present-status .dot { width: .7em; height: .7em; }
+.present-body { font-size: 1em; max-width: none; }
+.present-body p, .present-body li { line-height: 1.65; }
+.present-body h1, .present-body h2, .present-body h3 { font-family: var(--serif); font-weight: 500; line-height: 1.2; margin: 1.8em 0 .5em; }
+.present-body h1 { font-size: 1.7em; } .present-body h2 { font-size: 1.45em; } .present-body h3 { font-size: 1.2em; }
+.present-body img, .present-body video { border-radius: 8px; max-width: 100%; }
+.present-body table { font-size: .8em; }
+.present-body > :first-child { margin-top: 0; }
+.present-end { text-align: center; margin-top: 3em; font-size: .8em; }
+.present-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; pointer-events: none; opacity: .7; animation: present-hint-out .8s 5s forwards; }
+/* The key hint shows for a few seconds, then gets out of the way of the text. */
+@keyframes present-hint-out { to { opacity: 0; } }
+.present-btn { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 700px) { .presenter { --present-scale: .8; } .present-hint { display: none; } .present-bar { opacity: 1; position: static; } .present-page { padding-top: 20px; } }

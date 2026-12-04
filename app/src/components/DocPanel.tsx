@@ -17,6 +17,7 @@ import { CatalogTable, EntryFields } from './Catalog';
 import { BoardCanvas } from './BoardCanvas';
 import { PanelResizer } from './PanelResizer';
 import { LoadingInline } from './Loading';
+import { Presenter } from './Presenter';
 
 export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   id: string; tree: Tree; terms: TermIndex; onNavigate: (id: string) => void; onClose: () => void; onZoom: (id: string) => void;
@@ -28,6 +29,7 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
   const loading = useStore((s) => s.loading);
   const scopes = useScopes();
   const [editing, setEditing] = useState(false);
+  const [presenting, setPresenting] = useState(false);
   const [statusNote, setStatusNote] = useState<{ status: Status; note: string } | null>(null);
   const [adding, setAdding] = useState<NodeType | null>(null);
   const [newTitle, setNewTitle] = useState('');
@@ -73,8 +75,15 @@ export function DocPanel({ id, tree, terms, onNavigate, onClose, onZoom }: {
         </nav>
         <span className="spacer" />
         {kids.length > 0 && <button className="btn ghost small" onClick={() => onZoom(id)} title="Show this node's children on the map">Zoom map here</button>}
+        {b !== 'board' && (
+          <button className="btn ghost small present-btn" onClick={() => setPresenting(true)} title="Present this doc full screen">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1" /><path d="M8 11v2.5M5.5 14h5" /></svg>
+            Present
+          </button>
+        )}
         <button className="icon" onClick={onClose} aria-label="Close doc">×</button>
       </header>
+      {presenting && <Presenter node={node} tree={tree} terms={terms} onClose={() => setPresenting(false)} />}
 
       <div className={`panel-body ${ro ? 'ro' : ''}`}>
         <fieldset className="bare" disabled={ro}>
